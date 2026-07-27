@@ -39,6 +39,9 @@ public:
     behavior::list const& initial_behavior_list() {
         return behaviors.get_initial_list();
     }
+    bool has_behavior(std::string const& name) {
+        return behaviors.get_initial_list().find(name, false) != nullptr;
+    }
 private:
     void _next_behavior(std::string const& name = "");
     bool action_tick();
