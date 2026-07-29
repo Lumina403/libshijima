@@ -27,6 +27,9 @@ void manager::_next_behavior(std::string const& name) {
     if (name != "") {
         behaviors.set_next(name);
     }
+    else if (!ai_behavior.empty()) {
+        behaviors.set_next(ai_behavior);
+    }
     if (action != nullptr) {
         #ifdef SHIJIMA_LOGGING_ENABLED
             log(SHIJIMA_LOG_BEHAVIORS, "(behavior) " + state->behavior->name
@@ -36,6 +39,10 @@ void manager::_next_behavior(std::string const& name) {
     }
 
     state->behavior = behaviors.next(state);
+    if (state->behavior == nullptr && !ai_behavior.empty()) {
+        behaviors.set_next(ai_behavior);
+        state->behavior = behaviors.next(state);
+    }
     if (state->behavior == nullptr) {
         #ifdef SHIJIMA_LOGGING_ENABLED
             log(SHIJIMA_LOG_WARNINGS, "warning: no next behavior");
@@ -112,6 +119,9 @@ void manager::detach_from_borders() {
 
 void manager::next_behavior(std::string const& name) {
     // Only for public use
+    if (!name.empty() && name != "Dragged" && name != "Fall" && name != "Bouncing") {
+        ai_behavior = name;
+    }
     tick_ctx.reset();
     state->interaction.finalize();
     state->queued_behavior = name;
